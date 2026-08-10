@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#FAF6EF" />
+<title>单词记忆卡</title>
+<style>
+  :root{
+    --bg:#FAF6EF;
+    --surface:#FFFFFF;
+    --ink:#2D2A26;
+    --muted:#8A8378;
+    --line:#ECE4D8;
+    --accent:#E0703C;
+    --accent-soft:#FBE9DD;
+    --shadow:0 18px 40px -18px rgba(60,40,20,.28);
+    --radius:22px;
+    --c1:#E0703C;
+    --c2:#3C8C7A;
+    --c3:#C9A227;
+  }
+  body.dark{
+    --bg:#1C1B19;
+    --surface:#262421;
+    --ink:#F2EDE4;
+    --muted:#9A938A;
+    --line:#36322C;
+    --accent:#F08A5D;
+    --accent-soft:#3A2C22;
+    --shadow:0 18px 40px -18px rgba(0,0,0,.6);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    transition:background .4s ease,color .4s ease;
+    -webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    padding:14px 16px 24px;
+  }
+
+  /* header */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .brand{display:flex;align-items:baseline;gap:8px;}
+  .brand h1{
+    font-size:20px;
+    margin:0;
+    font-weight:700;
+    letter-spacing:.5px;
+  }
+  .brand .sub{
+    font-size:12px;
+    color:var(--muted);
+  }
+  .theme-btn{
+    border:1px solid var(--line);
+    background:var(--surface);
+    width:44px;height:44px;
+    border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    color:var(--ink);
+    transition:transform .15s ease,background .3s ease,border-color .3s ease;
+  }
+  .theme-btn:active{transform:scale(.92);}
+  .theme-btn svg{width:22px;height:22px;}
+
+  /* source tabs */
+  .sources{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding-bottom:6px;
+    margin-bottom:10px;
+    scrollbar-width:none;
+  }
+  .sources::-webkit-scrollbar{display:none;}
+  .src-tab{
+    flex:0 0 auto;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    padding:9px 14px;
+    border-radius:13px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all .25s ease;
+  }
+  .src-tab.active{
+    background:var(--ink);
+    color:var(--bg);
+    border-color:var(--ink);
+  }
+
+  /* unit tabs */
+  .units{
+    display:flex;
+    gap:7px;
+    overflow-x:auto;
+    padding-bottom:6px;
+    margin-bottom:14px;
+    scrollbar-width:none;
+  }
+  .units::-webkit-scrollbar{display:none;}
+  .unit-tab{
+    flex:0 0 auto;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--muted);
+    padding:7px 12px;
+    border-radius:11px;
+    font-size:12.5px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all .2s ease;
+  }
+  .unit-tab.active{
+    background:var(--accent-soft);
+    color:var(--accent);
+    border-color:transparent;
+    font-weight:700;
+  }
+
+  /* toolbar: modes + actions */
+  .toolbar{margin-bottom:14px;}
+  .modes{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+  }
+  .mode-btn{
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    padding:11px 6px;
+    border-radius:14px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    transition:all .25s ease;
+  }
+  .mode-btn .tag{font-size:10px;opacity:.7;}
+  .mode-btn.active{
+    border-color:var(--accent);
+    color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .mode-btn:active{transform:scale(.96);}
+  .actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:12px;
+  }
+  .shuffle{
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    padding:8px 14px;
+    border-radius:12px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;align-items:center;gap:6px;
+  }
+  .shuffle:active{transform:scale(.95);}
+  .shuffle svg{width:15px;height:15px;}
+  .counter{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .counter b{color:var(--ink);font-size:15px;}
+
+  /* progress bar */
+  .progress{
+    height:5px;
+    background:var(--line);
+    border-radius:99px;
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .progress > i{
+    display:block;
+    height:100%;
+    width:0%;
+    background:var(--accent);
+    border-radius:99px;
+    transition:width .35s ease;
+  }
+
+  /* stage */
+  .stage{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    perspective:1400px;
+    min-height:300px;
+  }
+  .card-slot{
+    position:relative;
+    width:100%;
+    height:300px;
+    transform-style:preserve-3d;
+    will-change:transform,opacity;
+  }
+  .flashcard{
+    position:relative;
+    width:100%;
+    height:100%;
+    transform-style:preserve-3d;
+    transition:transform .6s cubic-bezier(.4,.2,.2,1);
+    cursor:pointer;
+    touch-action:pan-y;
+  }
+  .flashcard.flipped{transform:rotateY(180deg);}
+  .flashcard.no-flip{cursor:default;}
+  .face{
+    position:absolute;
+    inset:0;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    border-radius:var(--radius);
+    background:var(--surface);
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:26px;
+    text-align:center;
+  }
+  .face.back{transform:rotateY(180deg);}
+  .badge{
+    position:absolute;
+    top:16px;left:16px;
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:4px 9px;
+    border-radius:8px;
+  }
+  .hint{
+    position:absolute;
+    bottom:14px;
+    font-size:11px;
+    color:var(--muted);
+    opacity:.8;
+  }
+  .en{
+    font-size:34px;
+    font-weight:700;
+    letter-spacing:.3px;
+    line-height:1.15;
+    margin-bottom:14px;
+    word-break:break-word;
+  }
+  .zh{
+    font-size:20px;
+    color:var(--muted);
+    line-height:1.5;
+    word-break:break-word;
+  }
+  .face.back .en{font-size:30px;margin-bottom:10px;}
+  .divider{
+    width:46px;height:2px;border-radius:2px;
+    background:var(--accent);
+    margin:6px 0 12px;
+    opacity:.6;
+  }
+  .face.back .zh{color:var(--ink);}
+
+  /* nav controls */
+  .nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:18px;
+  }
+  .nav button{
+    flex:1;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink);
+    height:52px;
+    border-radius:16px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .12s ease,opacity .2s ease,background .3s ease;
+  }
+  .nav button:active{transform:scale(.96);}
+  .nav button:disabled{opacity:.35;cursor:default;}
+  .nav button svg{width:18px;height:18px;}
+  .empty{
+    text-align:center;color:var(--muted);font-size:14px;margin-top:40px;
+  }
+  .credit{
+    text-align:center;font-size:11px;color:var(--muted);opacity:.6;margin-top:18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>单词记忆卡</h1>
+      <span class="sub">小英词汇 · 卡片模式</span>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="切换主题"></button>
+  </header>
+
+  <div class="sources" id="sources"></div>
+  <div class="units" id="units"></div>
+
+  <div class="toolbar">
+    <div class="modes" id="modes">
+      <button class="mode-btn" data-mode="1">模式一<span class="tag">中英同显</span></button>
+      <button class="mode-btn" data-mode="2">模式二<span class="tag">中文→翻转</span></button>
+      <button class="mode-btn" data-mode="3">模式三<span class="tag">英文→翻转</span></button>
+    </div>
+    <div class="actions">
+      <button class="shuffle" id="shuffleBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        打乱
+      </button>
+      <div class="counter"><b id="cur">0</b> / <span id="total">0</span></div>
+    </div>
+  </div>
+
+  <div class="progress"><i id="bar"></i></div>
+
+  <div class="stage" id="stage"></div>
+
+  <div class="nav">
+    <button id="prevBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      上一个
+    </button>
+    <button id="nextBtn">
+      下一个
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+
+  <div class="credit">点击翻转 · 左右滑动/按钮切换 · 数据来自 4 张单词图</div>
+</div>
+
+<script>
+const DATA = [
+  { source:"四·上", title:"四年级上册单词", units:[
+    { name:"Unit 1 城市乡村", words:[
+      ["city","城市"],["building","建筑物；楼房"],["flat","公寓"],["street","大街；街道"],
+      ["country","乡村"],["farm","农场"],["house","房屋；房子"],["people","人们"],
+      ["live","居住"],["many","许多"],["place","地方"],["quiet","安静的"],
+      ["all kinds of","各种各样的"],["a lot of","许多"]
+    ]},
+    { name:"Unit 2 动物", words:[
+      ["eagle","老鹰"],["owl","猫头鹰"],["honeybee","蜜蜂"],["nest","巢穴"],
+      ["their","他(她)们的；它们的"],["tree hole","树洞"],["safe","安全的"],["there","那里；在那里"],
+      ["snake","蛇"],["hive","蜂巢"],["under","在……下面；小于；少于"],["at night","晚上"],["make honey","酿蜜"]
+    ]},
+    { name:"Unit 3 数字", words:[
+      ["plus","加；加号"],["equal","等于"],["answer","答案；回答"],["minus","减；减号"],
+      ["odd numbers","奇数"],["even numbers","偶数"],["use","使用"],["help","帮助"],
+      ["count","按顺序数数"],["thing","东西；事物"],["say","说"],["every day","每天"],["how many","多少(问数量)"]
+    ]},
+    { name:"Unit 4 购物", words:[
+      ["supermarket","超市"],["a bag of rice","一袋米"],["a box of eggs","一盒鸡蛋"],["a bottle of juice","一瓶果汁"],
+      ["buy","购买"],["sell","出售"],["need","需要"],["shopping list","购物单"],
+      ["each","每个"],["team","队；组"],["faster","更快的"],["candy","糖果；巧克力"],["bread","面包"],
+      ["win","赢；胜"],["still","还；仍然"],["share","分享"],["water","水；浇水"],["how much","多少钱；多少"],
+      ["a bar of chocolate","一块巧克力"],["Here they are.","它们在这里。"],["All right.","好的。"],["What would you like?","你想要什么？"]
+    ]},
+    { name:"Unit 5 季节", words:[
+      ["spring","春天"],["warm","温暖的"],["summer","夏天"],["hot","炎热的"],
+      ["autumn","秋天"],["cool","凉爽的"],["winter","冬天"],["cold","冷的"],
+      ["parent","父(母)亲"],["season","季节"],["year","年"],["grow","(使)生长"],["get","变得"],
+      ["usually","通常"],["after","在……之后"],["fall","落下"],["turn","(使)变成"],["often","经常"],
+      ["snow","下雪；雪"],["then","然后"],["begin","开始"]
+    ]},
+    { name:"Unit 6 植物", words:[["flower","花"],["fruit","果实；水果"],["leaf","叶子"],["soil","土壤"],["sunflower","向日葵"],
+      ["seed","种子"],["put","放"],["plant","植物"],["root","根"],["tall","高的"],["round","圆形的"],
+      ["oil","食用油"],["amazing","令人惊叹的"]]},
+    { name:"Unit 7 交通", words:[
+      ["green light","绿灯"],["red light","红灯"],["wait","等待"],["cross","穿越"],
+      ["Mr","先生"],["way","道线；道路"],["road","路；马路"],["should","应该"],
+      ["first","首先"],["left","左边"],["car","小汽车"],["right","右边"],["skate","滑(滑板)"],
+      ["sorry","对不起"],["kid","小孩；孩子"],["late","迟到"],["Good job!","做得好！"],["Hurry up!","快点！"]
+    ]},
+    { name:"Unit 8 日常", words:[["go shopping","购物"],["go for a walk","去散步"],["use the internet","使用互联网"],["do exercise","锻炼"],["do housework","做家务"],["do gardening","做园艺"],["grandparent","祖父(母)；外祖父(母)"],
+      ["week","星期；周"],["work","工作"],["always","总是"],["vlog","视频博客"],["watch","看；观看"],
+      ["do taichi","打太极拳"],["tidy up","收拾；整理"]]},
+    { name:"专有名词", words:[
+      ["Shenzhen","深圳"],["Star Village","星星村"],["Green Farm","绿色农场"],["New York","纽约市"],
+      ["Singapore","新加坡市"],["the Double Ninth Festival","重阳节"]
+    ]},
+    { name:"月份", words:[
+      ["January","一月"],["February","二月"],["March","三月"],["April","四月"],["May","五月"],["June","六月"],
+      ["July","七月"],["August","八月"],["September","九月"],["October","十月"],["November","十一月"],["December","十二月"]
+    ]},
+    { name:"基数词", words:[
+      ["one","一"],["two","二"],["three","三"],["four","四"],["five","五"],["six","六"],["seven","七"],["eight","八"],
+      ["nine","九"],["ten","十"],["eleven","十一"],["twelve","十二"],["thirteen","十三"],["fourteen","十四"],
+      ["fifteen","十五"],["sixteen","十六"],["seventeen","十七"],["eighteen","十八"],["nineteen","十九"],
+      ["twenty","二十"],["thirty","三十"],["forty","四十"],["fifty","五十"],["sixty","六十"],["seventy","七十"],["eighty","八十"],["ninety","九十"],["one hundred","一百"]
+    ]},
+    { name:"序数词", words:[
+      ["first","第一"],["second","第二"],["third","第三"],["fourth","第四"],["fifth","第五"],["sixth","第六"],
+      ["seventh","第七"],["eighth","第八"],["ninth","第九"],["tenth","第十"],["eleventh","第十一"],["twelfth","第十二"],
+      ["thirteenth","第十三"],["fourteenth","第十四"],["fifteenth","第十五"],["sixteenth","第十六"],["seventeenth","第十七"],
+      ["eighteenth","第十八"],["nineteenth","第十九"],["twentieth","第二十"],["twenty-first","第二十一"],["twenty-second","第二十二"],["twenty-third","第二十三"],["thirtieth","第三十"],["thirty-first","第三十一"]
+    ]}
+  ]},
+  { source:"四·下", title:"四年级下册单词", units:[
+    { name:"Unit 1 作息", words:[
+      ["get up","起床"],["have breakfast","吃早餐"],["go to school","上学"],["have lunch","吃午餐"],
+      ["go home","回家"],["have dinner","吃晚餐"],["go to bed","睡觉"],["daily","每日的；日常的"],
+      ["schedule","日程安排"],["at","在(某时刻)"],["o'clock","……点钟"],["half","……点半"],["little","少许的"],
+      ["drink","喝；饮"],["lesson","课"],["draw","画"],["quarter","一刻钟"],["Miss","小姐"],
+      ["brush my teeth","刷牙"],["wash my face","洗脸"],["Good night, kids!","晚安，孩子们！"]
+    ]},
+    { name:"Unit 2 学科", words:[
+      ["Chinese","(学科)语文"],["Maths","(学科)数学"],["English","(学科)英语"],["PE","(学科)体育"],
+      ["Music","(学科)音乐"],["Art","(学科)美术"],["IT","(学科)信息技术"],["Science","(学科)科学"],
+      ["club","俱乐部；社团"],["student","学生"],["different","不同的"],["subject","科目"],["class","课；班级"],
+      ["pig","猪"],["timetable","时间表"],["raise the national flag","升国旗"],["work out","解出；算出"],
+      ["after school","放学后"],["put on a play","演出戏剧"],["model plane","飞机模型"],["Great!","太棒了！"]
+    ]},
+    { name:"Unit 3 职业", words:[
+      ["firefighter","消防员"],["police officer","警察"],["farmer","农夫；农民"],["teacher","老师"],
+      ["doctor","医生"],["bus driver","公交车司机"],["fire","火"],["sick","生病的"],["soup","汤"],
+      ["Mrs","夫人；太太"],["job","工作；职业"],["people","人；人们"],["know","知道"],["dentist","牙医"],
+      ["or","或；或者"],["sweet","甜的"],["check","检查"],["hospital","医院"],["nurse","护士"],
+      ["put out fires","灭火"],["look after","照顾；照料"],["twice or three times","两次或三次"],["fill holes in teeth","补牙"],["pull bad teeth out","拔蛀牙"]
+    ]},
+    { name:"Unit 4 乐器", words:[
+      ["triangle","三角铁(打击乐器)"],["violin","小提琴"],["piano","钢琴"],["guitar","吉他"],
+      ["erhu","二胡"],["flute","长笛"],["pipa","琵琶"],["drum","鼓"],["woman","成年女子；妇女"],
+      ["concert","音乐会"],["think","思考；想出(主意)"],["clever","聪明的"],["idea","想法"],["jar","广口瓶"],
+      ["them","他们；她们；它们"],["these","这些"],["bucket","桶"],["pot","锅"],["hit","打击"],
+      ["beautiful","美妙的；漂亮的"],["clap","鼓掌"],["musical instrument","乐器"]
+    ]},
+    { name:"Unit 5 形状", words:[
+      ["paper-cut","剪纸"],["painting","绘画；画作"],["circle","圆形"],["triangle","三角形"],
+      ["square","正方形；正方形的"],["star","星星；星形"],["rectangle","矩形；长方形"],["clock","钟"],
+      ["shape","形状"],["side","边"],["corner","角"],["ask","问"],["tiger","老虎"],["say","说"]
+    ]},
+    { name:"Unit 6 时间", words:[
+      ["day","天；白昼"],["night","夜晚；晚上"],["hour","小时"],["minute","分钟"],["second","秒"],
+      ["month","月；月份"],["year","年"],["measure","测量"],["question","问题"],["around","围绕；环绕"],
+      ["exercise","运动；锻炼"],["get ready","准备好"],["at the same time","同时"],["What time is it?","几点了？"]
+    ]},
+    { name:"Unit 7 物质状态", words:[
+      ["liquid","液体"],["solid","固体"],["gas","气体"],["sugar","食糖"],["salt","盐；食盐"],["cream","奶油"],
+      ["melt","(使)熔化；融化"],["steam","水蒸气"],["heat","加热"],["hungry","感觉饿的"],["party","聚会；派对"],
+      ["ice cream","冰淇淋"],["freezer","冰柜"],["door","门"],["open","开着的；敞开的"],["plastic","塑料的"],
+      ["mix","(使)混合"],["put","放"],["mixture","混合物"],["chocolate","巧克力"],["shake","摇动"],["freeze","结冰；冻住"],
+      ["Sure!","当然！"],["Don't worry!","别担心！"],["Done!","做好了！"]
+    ]},
+    { name:"Unit 8 礼貌礼仪", words:[
+      ["polite","有礼貌的"],["take turns","轮流"],["knock","敲击"],["ox","公牛"],["until","直到……为止"],
+      ["someone","某人"],["invite","邀请"],["behind","在……之后"],["maybe","(不确定)大概，可能"],["cry","哭泣"],
+      ["kind","友善的"],["honey","亲爱的"],["joke","笑话；玩笑"],["whatever","无论什么"],["another","另一个"],
+      ["helpful","愿意帮忙的"],["way","方式；方法"],["May I come in?","我可以进来吗？"]
+    ]}
+  ]}
+];
+
+// ---------- state ----------
+let srcIdx = 0, unitIdx = 0, mode = 1, cardIdx = 0, deck = [], justSwiped = false, animating = false, navToken = 0;
+
+const $ = s => document.querySelector(s);
+const sourcesEl = $("#sources"), unitsEl = $("#units"), stageEl = $("#stage");
+
+function buildDeck(){
+  deck = DATA[srcIdx].units[unitIdx].words.map(([en,zh]) => ({en,zh}));
+}
+function renderSources(){
+  sourcesEl.innerHTML = "";
+  DATA.forEach((d,i)=>{
+    const b = document.createElement("button");
+    b.className = "src-tab" + (i===srcIdx?" active":"");
+    b.textContent = d.source;
+    b.title = d.title;
+    b.onclick = ()=>{ srcIdx=i; unitIdx=0; cardIdx=0; renderSources(); renderUnits(); resetDeck(); };
+    sourcesEl.appendChild(b);
+  });
+}
+function renderUnits(){
+  unitsEl.innerHTML = "";
+  DATA[srcIdx].units.forEach((u,i)=>{
+    const b = document.createElement("button");
+    b.className = "unit-tab" + (i===unitIdx?" active":"");
+    b.textContent = u.name;
+    b.onclick = ()=>{ unitIdx=i; cardIdx=0; renderUnits(); resetDeck(); };
+    unitsEl.appendChild(b);
+  });
+}
+function resetDeck(){
+  buildDeck();
+  cardIdx = 0;
+  renderCard();
+}
+
+function updateMeta(){
+  const total = deck.length;
+  $("#cur").textContent = total ? cardIdx+1 : 0;
+  $("#total").textContent = total;
+  $("#bar").style.width = total ? ((cardIdx+1)/total*100)+"%" : "0%";
+  $("#prevBtn").disabled = (cardIdx===0);
+  $("#nextBtn").disabled = (cardIdx===total-1);
+}
+
+function buildCardHTML(){
+  const w = deck[cardIdx];
+  let frontEn, frontZh, badge;
+  if(mode===1){ frontEn=w.en; frontZh=w.zh; badge="中英"; }
+  else if(mode===2){ frontEn=""; frontZh=w.zh; badge="中文"; }
+  else { frontEn=w.en; frontZh=""; badge="英文"; }
+  const noFlip = (mode===1);
+  const frontInner = `
+    <div class="badge">${badge}</div>
+    ${frontEn?`<div class="en">${frontEn}</div>`:""}
+    ${frontZh?`<div class="zh">${frontZh}</div>`:""}
+    <div class="hint">${noFlip?"左右滑动切换卡片 ↔":"点击翻转 · 左右滑动切换 ↻"}</div>
+  `;
+  const backInner = `
+    <div class="badge">中英</div>
+    <div class="en">${w.en}</div>
+    <div class="divider"></div>
+    <div class="zh">${w.zh}</div>
+  `;
+  return `<div class="flashcard ${noFlip?"no-flip":""}"><div class="face front">${frontInner}</div><div class="face back">${backInner}</div></div>`;
+}
+
+function bindCard(slot){
+  const card = slot.querySelector(".flashcard");
+  if(!card || card.classList.contains("no-flip")) return;
+  card.addEventListener("click", ()=>{
+    if(justSwiped){ justSwiped = false; return; }
+    card.classList.toggle("flipped");
+  });
+}
+
+function renderCard(animate, dir){
+  const total = deck.length;
+  if(!total){
+    navToken++;
+    stageEl.innerHTML = '<div class="empty">这个单元还没有单词～</div>';
+    updateMeta();
+    return;
+  }
+  const html = buildCardHTML();
+  let slot = stageEl.querySelector(".card-slot");
+  if(!slot){ slot = document.createElement("div"); slot.className = "card-slot"; stageEl.appendChild(slot); }
+
+  if(animate && dir){
+    updateMeta();
+    const myToken = ++navToken;
+    // 旧卡片朝滑动方向甩出
+    slot.style.transition = "transform .2s cubic-bezier(.4,0,.2,1), opacity .2s";
+    slot.style.transform = `translateX(${dir*-42}%) scale(.9)`;
+    slot.style.opacity = "0";
+    setTimeout(()=>{
+      if(myToken !== navToken) return; // 已被其他渲染取代，丢弃
+      slot.innerHTML = html;
+      bindCard(slot);
+      // 新卡片从对侧带回弹滑入
+      slot.style.transition = "none";
+      slot.style.transform = `translateX(${dir*42}%) scale(.9)`;
+      slot.style.opacity = "0";
+      void slot.offsetWidth; // 强制回流，确保起始位置生效
+      slot.style.transition = "transform .36s cubic-bezier(.22,1.25,.36,1), opacity .3s";
+      slot.style.transform = "translateX(0) scale(1)";
+      slot.style.opacity = "1";
+      justSwiped = false;
+    }, 200);
+  } else {
+    navToken++;
+    updateMeta();
+    slot.style.transition = "none";
+    slot.style.transform = "translateX(0) scale(1)";
+    slot.style.opacity = "1";
+    slot.innerHTML = html;
+    bindCard(slot);
+  }
+}
+
+// 物理切换：dir=1 下一个(左滑出)，dir=-1 上一个(右滑出)
+function navTo(dir){
+  if(animating) return false;
+  const ni = cardIdx + dir;
+  if(ni < 0 || ni >= deck.length) return false;
+  cardIdx = ni;
+  animating = true;
+  renderCard(true, dir);
+  setTimeout(()=>{ animating = false; }, 560);
+  return true;
+}
+
+// ---------- theme ----------
+const sunSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const moonSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+function applyTheme(dark){
+  document.body.classList.toggle("dark", dark);
+  $("#themeBtn").innerHTML = dark ? sunSVG : moonSVG;
+  $("meta[name=theme-color]").setAttribute("content", dark ? "#1C1B19" : "#FAF6EF");
+}
+(function initTheme(){
+  let saved = localStorage.getItem("vocab-theme");
+  let dark = saved ? saved==="dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  applyTheme(dark);
+})();
+$("#themeBtn").onclick = ()=>{
+  const dark = !document.body.classList.contains("dark");
+  applyTheme(dark);
+  localStorage.setItem("vocab-theme", dark?"dark":"light");
+};
+
+// ---------- modes ----------
+document.querySelectorAll(".mode-btn").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll(".mode-btn").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    mode = +b.dataset.mode;
+    renderCard();
+  };
+});
+$(".mode-btn[data-mode='1']").classList.add("active");
+
+// ---------- nav ----------
+$("#prevBtn").onclick = ()=>{ navTo(-1); };
+$("#nextBtn").onclick = ()=>{ navTo(1); };
+$("#shuffleBtn").onclick = ()=>{
+  for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+  cardIdx = 0;
+  renderCard();
+};
+
+// 滑动手势：按住卡片左滑=下一个，右滑=上一个
+let touchX = null, touchY = null;
+stageEl.addEventListener("touchstart", e=>{
+  touchX = e.touches[0].clientX;
+  touchY = e.touches[0].clientY;
+}, {passive:true});
+stageEl.addEventListener("touchend", e=>{
+  if(touchX===null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  touchX = null; touchY = null;
+  // 仅当横向位移明显大于纵向、且超过阈值，才算「滑动」而不是误触
+  if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5){
+    if(navTo(dx < 0 ? 1 : -1)) justSwiped = true;
+  }
+}, {passive:true});
+
+// keyboard
+document.addEventListener("keydown", e=>{
+  if(e.key==="ArrowLeft"){ navTo(-1); }
+  if(e.key==="ArrowRight"){ navTo(1); }
+  if(e.key===" "){ e.preventDefault(); const c=stageEl.querySelector(".flashcard"); if(c && !c.classList.contains("no-flip")) c.classList.toggle("flipped"); }
+});
+
+// ---------- init ----------
+renderSources();
+renderUnits();
+resetDeck();
+</script>
+</body>
+</html>
